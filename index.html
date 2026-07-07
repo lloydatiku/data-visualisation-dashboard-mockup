@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; background: #FAF7F2; }
+    * { box-sizing: border-box; }
+    a { color: #0E7C66; text-decoration: none; }
+    a:hover { color: #0A5C4C; text-decoration: underline; }
+    input { outline: none; }
+    button { cursor: pointer; }
+  </style>
+</helmet>
+
+<div style="min-height: 100vh; background: #FAF7F2; color: #191C1A; font-family: 'Archivo', sans-serif;">
+
+  <!-- ============ TOP BAR ============ -->
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 40px; border-bottom: 1px solid #E5E0D6; background: #FAF7F2; position: sticky; top: 0; z-index: 10;">
+    <div style="display: flex; align-items: baseline; gap: 14px; cursor: pointer;" onClick="{{ goHome }}">
+      <div style="font-size: 20px; font-weight: 800; letter-spacing: -0.02em; text-transform: uppercase;">State of States</div>
+      <div style="font-size: 13px; color: #6B6F6A; font-family: 'IBM Plex Mono', monospace;">Nigeria · Fiscal health of 36 states · 2017 edition</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+      <span style="font-size: 11px; color: #6B6F6A; font-family: 'IBM Plex Mono', monospace; margin-right: 6px;">YEAR</span>
+      <sc-for list="{{ yearPills }}" as="p" hint-placeholder-count="5">
+        <button onClick="{{ p.pick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid {{ p.border }}; background: {{ p.bg }}; color: {{ p.fg }}; font-weight: 500;">{{ p.label }}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <!-- ============ OVERVIEW ============ -->
+  <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+    <main data-screen-label="National overview" style="max-width: 1200px; margin: 0 auto; padding: 32px 40px 80px;">
+
+      <!-- metric tabs + filters -->
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="font-size: 34px; font-weight: 800; letter-spacing: -0.02em;">{{ metricLabel }}</div>
+          <div style="display: flex; gap: 8px;">
+            <sc-for list="{{ metricTabs }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.pick }}" style="font-family: 'Archivo', sans-serif; font-size: 14px; font-weight: 600; padding: 9px 18px; border-radius: 8px; border: 1px solid {{ t.border }}; background: {{ t.bg }}; color: {{ t.fg }};">{{ t.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <input placeholder="Search state…" value="{{ query }}" onChange="{{ setQuery }}" style="font-family: 'Archivo', sans-serif; font-size: 14px; padding: 9px 14px; border-radius: 8px; border: 1px solid #D8D2C6; background: #FFFFFF; width: 170px; color: #191C1A;">
+          <select onChange="{{ setZone }}" value="{{ zone }}" style="font-family: 'Archivo', sans-serif; font-size: 14px; padding: 9px 12px; border-radius: 8px; border: 1px solid #D8D2C6; background: #FFFFFF; color: #191C1A;">
+            <option value="All">All zones</option>
+            <option value="North Central">North Central</option>
+            <option value="North East">North East</option>
+            <option value="North West">North West</option>
+            <option value="South East">South East</option>
+            <option value="South South">South South</option>
+            <option value="South West">South West</option>
+          </select>
+          <button onClick="{{ toggleSort }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 9px 14px; border-radius: 8px; border: 1px solid #D8D2C6; background: #FFFFFF; color: #191C1A;">{{ sortLabel }}</button>
+        </div>
+      </div>
+
+      <!-- summary cards -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px;">
+        <sc-for list="{{ summaryCards }}" as="c" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">{{ c.label }}</div>
+            <div style="font-size: 26px; font-weight: 700; letter-spacing: -0.01em;">{{ c.value }}</div>
+            <div style="font-size: 12px; color: #6B6F6A;">{{ c.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- ranking -->
+      <div style="margin-top: 30px; background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 10px 0;">
+        <div style="display: flex; justify-content: space-between; padding: 12px 24px 10px; border-bottom: 1px solid #EFEBE2;">
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">{{ rankingTitle }}</div>
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A;">click a state to drill in</div>
+        </div>
+        <sc-for list="{{ ranked }}" as="r" hint-placeholder-count="10">
+          <div onClick="{{ r.select }}" style="display: grid; grid-template-columns: 44px 150px 1fr 110px; align-items: center; gap: 16px; padding: 9px 24px; cursor: pointer; border-bottom: 1px solid #F4F1EA;" style-hover="background: #F5F2EA;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #A6A398;">{{ r.rank }}</div>
+            <div style="display: flex; flex-direction: column; gap: 1px;">
+              <div style="font-size: 15px; font-weight: 600;">{{ r.name }}</div>
+              <div style="font-size: 11px; color: #A6A398;">{{ r.zone }}</div>
+            </div>
+            <div style="height: 14px; background: #F0EDE4; border-radius: 4px; overflow: hidden;">
+              <div style="height: 100%; width: {{ r.pct }}%; background: {{ r.color }}; border-radius: 4px;"></div>
+            </div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; text-align: right;">{{ r.value }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="margin-top: 18px; font-size: 12px; color: #A6A398; font-family: 'IBM Plex Mono', monospace;">Source: NBS, OAGF, DMO, World Bank, BudgIT Research · Some figures are representative estimates</div>
+    </main>
+  </sc-if>
+
+  <!-- ============ STATE DETAIL ============ -->
+  <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+    <main data-screen-label="State profile" style="max-width: 1200px; margin: 0 auto; padding: 28px 40px 80px;">
+
+      <button onClick="{{ goHome }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 8px 16px; border-radius: 8px; border: 1px solid #D8D2C6; background: #FFFFFF; color: #191C1A;">← All states</button>
+
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 22px; flex-wrap: wrap;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div style="font-size: 42px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;">{{ det.name }} State</div>
+          <div style="font-size: 14px; color: #6B6F6A;">{{ det.zone }} zone</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="background: {{ det.fsiBg }}; color: {{ det.fsiFg }}; border-radius: 10px; padding: 10px 18px; display: flex; flex-direction: column; gap: 2px;">
+            <div style="font-size: 10px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75;">Fiscal sustainability</div>
+            <div style="font-size: 20px; font-weight: 700;">{{ det.fsiLabel }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- monthly balance strip -->
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 26px;">
+        <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 22px 24px;">
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">Ability to meet monthly recurrent commitments · Jan–Jun 2017</div>
+          <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 18px;">
+            <div style="display: grid; grid-template-columns: 190px 1fr 90px; align-items: center; gap: 14px;">
+              <div style="font-size: 13px; color: #6B6F6A;">Avg monthly revenue</div>
+              <div style="height: 22px; background: #F0EDE4; border-radius: 5px;"><div style="height: 100%; width: {{ det.revPct }}%; background: {{ accent }}; border-radius: 5px;"></div></div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600;">{{ det.revLabel }}</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 190px 1fr 90px; align-items: center; gap: 14px;">
+              <div style="font-size: 13px; color: #6B6F6A;">Recurrent commitments</div>
+              <div style="height: 22px; background: #F0EDE4; border-radius: 5px;"><div style="height: 100%; width: {{ det.recPct }}%; background: #B9B4A6; border-radius: 5px;"></div></div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600;">{{ det.recLabel }}</div>
+            </div>
+          </div>
+          <div style="display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; background: {{ det.gapBg }}; color: {{ det.gapFg }}; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 600;">{{ det.gapLabel }}</div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 22px 24px; display: flex; flex-direction: column;">
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">Structure of revenue · 2017</div>
+          <div style="display: flex; height: 26px; border-radius: 6px; overflow: hidden; margin-top: 18px;">
+            <div style="width: {{ det.igrShare }}%; background: {{ accent }};"></div>
+            <div style="width: {{ det.faacShare }}%; background: #2B2E2B;"></div>
+          </div>
+          <div style="display: flex; gap: 22px; margin-top: 14px;">
+            <div style="display: flex; align-items: center; gap: 7px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ accent }}; display: inline-block;"></span><span style="font-size: 13px;">IGR <strong>{{ det.igrShare }}%</strong></span></div>
+            <div style="display: flex; align-items: center; gap: 7px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2B2E2B; display: inline-block;"></span><span style="font-size: 13px;">Net FAAC <strong>{{ det.faacShare }}%</strong></span></div>
+          </div>
+          <div style="margin-top: auto; padding-top: 14px; font-size: 12px; color: #A6A398;">Share of average monthly revenue, Jan–Jun 2017</div>
+        </div>
+      </div>
+
+      <!-- trend charts -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px;">
+        <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 22px 24px;">
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">IGR · 2012–2016</div>
+          <div style="display: flex; align-items: flex-end; gap: 10px; height: 130px; margin-top: 18px;">
+            <sc-for list="{{ det.igrBars }}" as="b" hint-placeholder-count="5">
+              <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6B6F6A; text-align: center;">{{ b.value }}</div>
+                <div style="height: {{ b.pct }}%; background: {{ accent }}; border-radius: 4px 4px 0 0;"></div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #A6A398; text-align: center;">{{ b.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 22px 24px;">
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">Total debt stock · 2012–2016</div>
+          <div style="display: flex; align-items: flex-end; gap: 10px; height: 130px; margin-top: 18px;">
+            <sc-for list="{{ det.debtBars }}" as="b" hint-placeholder-count="5">
+              <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6B6F6A; text-align: center;">{{ b.value }}</div>
+                <div style="height: {{ b.pct }}%; background: #2B2E2B; border-radius: 4px 4px 0 0;"></div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #A6A398; text-align: center;">{{ b.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 22px 24px;">
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">Net FAAC allocation · Jan–Jun 2017</div>
+          <div style="display: flex; align-items: flex-end; gap: 8px; height: 130px; margin-top: 18px;">
+            <sc-for list="{{ det.faacBars }}" as="b" hint-placeholder-count="6">
+              <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6B6F6A; text-align: center;">{{ b.value }}</div>
+                <div style="height: {{ b.pct }}%; background: {{ b.color }}; border-radius: 4px 4px 0 0;"></div>
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #A6A398; text-align: center;">{{ b.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- bottom row -->
+      <div style="display: grid; grid-template-columns: {{ bottomCols }}; gap: 14px; margin-top: 14px;">
+        <sc-if value="{{ showHealth }}" hint-placeholder-val="{{ true }}">
+          <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 22px 24px;">
+            <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">Health indicators</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px;">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 24px; font-weight: 700;">{{ det.infant }}</div>
+                <div style="font-size: 11px; color: #6B6F6A;">Infant mortality per 1,000 births (2014)</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 24px; font-weight: 700;">{{ det.under5 }}</div>
+                <div style="font-size: 11px; color: #6B6F6A;">Under-5 mortality per 1,000 births (2014)</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 24px; font-weight: 700;">{{ det.hiv }}%</div>
+                <div style="font-size: 11px; color: #6B6F6A;">HIV prevalence rate (2012)</div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 14px; padding: 22px 24px;">
+          <div style="font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: #6B6F6A; text-transform: uppercase; letter-spacing: 0.06em;">Top agricultural products</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px;">
+            <sc-for list="{{ det.products }}" as="p" hint-placeholder-count="3">
+              <div style="border: 1px solid #D8D2C6; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 500; background: #FAF7F2;">{{ p.label }}</div>
+            </sc-for>
+          </div>
+          <div style="margin-top: 16px; font-size: 12px; color: #A6A398; font-family: 'IBM Plex Mono', monospace;">Source: NBS, OAGF, DMO, BudgIT Research</div>
+        </div>
+      </div>
+
+    </main>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;accentColor&quot;: { &quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#0E7C66&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;options&quot;: [&quot;#0E7C66&quot;, &quot;#1D4ED8&quot;, &quot;#B3541E&quot;, &quot;#4A3B8C&quot;], &quot;section&quot;: &quot;Appearance&quot; },
+  &quot;defaultMetric&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;igr&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;options&quot;: [&quot;igr&quot;, &quot;debt&quot;, &quot;vat&quot;, &quot;faac&quot;], &quot;section&quot;: &quot;Behavior&quot; },
+  &quot;showHealth&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Behavior&quot; }
+}">
+class Component extends DCLogic {
+  state = {
+    data: null,
+    METRICS: null,
+    fmtN: null,
+    view: "overview",
+    selName: null,
+    metric: null,
+    yearIdx: 4,
+    zone: "All",
+    query: "",
+    sortDesc: true,
+  };
+
+  componentDidMount() {
+    import("./states-data.js").then((m) => {
+      this.setState({ data: m.STATES, METRICS: m.METRICS, fmtN: m.fmtN, YEARS: m.YEARS });
+    });
+  }
+
+  renderVals() {
+    const accent = this.props.accentColor ?? "#0E7C66";
+    const bad = "#B3402A";
+    const { data, METRICS, fmtN, YEARS } = this.state;
+    const metric = this.state.metric ?? (this.props.defaultMetric ?? "igr");
+    const showHealth = this.props.showHealth ?? true;
+    const yearIdx = this.state.yearIdx;
+
+    const base = {
+      accent,
+      showHealth,
+      isOverview: this.state.view === "overview",
+      isDetail: this.state.view === "detail",
+      query: this.state.query,
+      zone: this.state.zone,
+      sortLabel: this.state.sortDesc ? "High → Low" : "Low → High",
+      goHome: () => this.setState({ view: "overview", selName: null }),
+      setQuery: (e) => this.setState({ query: e.target.value }),
+      setZone: (e) => this.setState({ zone: e.target.value }),
+      toggleSort: () => this.setState((s) => ({ sortDesc: !s.sortDesc })),
+      metricLabel: "", yearPills: [], metricTabs: [], summaryCards: [], ranked: [],
+      rankingTitle: "", det: {}, bottomCols: showHealth ? "1.4fr 1fr" : "1fr",
+    };
+
+    if (!data) return base;
+
+    const M = METRICS[metric];
+    base.metricLabel = M.label;
+    base.rankingTitle = M.label + " · " + YEARS[yearIdx] + " · " + M.unit;
+
+    base.yearPills = YEARS.map((y, i) => ({
+      label: String(y),
+      pick: () => this.setState({ yearIdx: i }),
+      bg: i === yearIdx ? "#191C1A" : "#FFFFFF",
+      fg: i === yearIdx ? "#FAF7F2" : "#191C1A",
+      border: i === yearIdx ? "#191C1A" : "#D8D2C6",
+    }));
+
+    base.metricTabs = Object.values(METRICS).map((m) => ({
+      label: m.short,
+      pick: () => this.setState({ metric: m.key }),
+      bg: m.key === metric ? accent : "#FFFFFF",
+      fg: m.key === metric ? "#FFFFFF" : "#191C1A",
+      border: m.key === metric ? accent : "#D8D2C6",
+    }));
+
+    // ---- overview ----
+    const q = this.state.query.trim().toLowerCase();
+    let list = data.filter(
+      (s) => (this.state.zone === "All" || s.zone === this.state.zone) && (!q || s.name.toLowerCase().includes(q))
+    );
+    const valued = list.map((s) => ({ s, v: M.get(s, yearIdx) }));
+    valued.sort((a, b) => (this.state.sortDesc ? b.v - a.v : a.v - b.v));
+    const max = Math.max(...valued.map((x) => Math.abs(x.v)), 0.001);
+
+    base.ranked = valued.map((x, i) => ({
+      rank: String(i + 1).padStart(2, "0"),
+      name: x.s.name,
+      zone: x.s.zone,
+      pct: Math.max(1.5, (Math.abs(x.v) / max) * 100).toFixed(1),
+      color: i < 3 && this.state.sortDesc ? accent : accent + "99",
+      value: fmtN(x.v),
+      select: () => this.setState({ view: "detail", selName: x.s.name }),
+    }));
+
+    const total = valued.reduce((a, x) => a + x.v, 0);
+    const sortedAll = [...valued].sort((a, b) => b.v - a.v);
+    const top = sortedAll[0];
+    const bottom = sortedAll[sortedAll.length - 1];
+    const median = sortedAll[Math.floor(sortedAll.length / 2)];
+    base.summaryCards = [
+      { label: "Combined · " + YEARS[yearIdx], value: fmtN(total), sub: list.length + " states, " + M.unit },
+      { label: "Highest", value: top ? top.s.name : "—", sub: top ? fmtN(top.v) : "" },
+      { label: "Median state", value: median ? median.s.name : "—", sub: median ? fmtN(median.v) : "" },
+      { label: "Lowest", value: bottom ? bottom.s.name : "—", sub: bottom ? fmtN(bottom.v) : "" },
+    ];
+
+    // ---- detail ----
+    const s = data.find((d) => d.name === this.state.selName);
+    if (s) {
+      const revMax = Math.max(s.monthlyRevenue, s.recMo, 0.01);
+      const igrMax = Math.max(...s.igrSeries);
+      const debtMax = Math.max(...s.debtSeries);
+      const faacMax = Math.max(...s.netFaac2017.map(Math.abs));
+      const surplus = s.shortfall >= 0;
+      const fsiGood = s.fsiRank <= 12;
+      const fsiBad = s.fsiRank >= 25;
+
+      base.det = {
+        name: s.name,
+        zone: s.zone,
+        fsiLabel: "#" + s.fsiRank + " of 36",
+        fsiBg: fsiGood ? "#E3F0EB" : fsiBad ? "#F6E7E2" : "#F0EDE4",
+        fsiFg: fsiGood ? "#0A5C4C" : fsiBad ? "#8A2F1D" : "#191C1A",
+        revPct: ((s.monthlyRevenue / revMax) * 100).toFixed(1),
+        recPct: ((s.recMo / revMax) * 100).toFixed(1),
+        revLabel: fmtN(s.monthlyRevenue),
+        recLabel: fmtN(s.recMo),
+        gapBg: surplus ? "#E3F0EB" : "#F6E7E2",
+        gapFg: surplus ? "#0A5C4C" : "#8A2F1D",
+        gapLabel: (surplus ? "Surplus " : "Shortfall ") + fmtN(Math.abs(s.shortfall)) + " / month · " + (surplus ? "good indicator" : "bad indicator"),
+        igrShare: s.igrShare,
+        faacShare: s.faacShare,
+        igrBars: s.igrSeries.map((v, i) => ({
+          value: fmtN(v), label: "’" + String(YEARS[i]).slice(2),
+          pct: Math.max(3, (v / igrMax) * 100).toFixed(1),
+        })),
+        debtBars: s.debtSeries.map((v, i) => ({
+          value: fmtN(v), label: "’" + String(YEARS[i]).slice(2),
+          pct: Math.max(3, (v / debtMax) * 100).toFixed(1),
+        })),
+        faacBars: s.netFaac2017.map((v, i) => ({
+          value: fmtN(v), label: s.months[i],
+          pct: Math.max(3, (Math.abs(v) / faacMax) * 100).toFixed(1),
+          color: v < 0 ? bad : accent,
+        })),
+        infant: s.health.infant,
+        under5: s.health.under5,
+        hiv: s.health.hiv,
+        products: s.products.map((p) => ({ label: p })),
+      };
+    }
+
+    return base;
+  }
+}
+
+</script>
+</body>
+</html>
